@@ -1,0 +1,32 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIETNAMLEGAL · Tra cứu văn bản</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#173653;font:16px/1.55 system-ui,sans-serif}header{background:#173653;color:white}main,header div{width:min(920px,92%);margin:auto}header div{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:14px;letter-spacing:.08em}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.035em;margin:40px 0 8px}p{margin:0 0 22px;color:#51647b}section{display:flex;gap:12px}input,select{font:inherit;color:inherit;background:white;padding:13px;border:1px solid #a5b6c8;border-radius:7px;min-width:0}input{flex:1}article{padding:19px 22px;border:1px solid #dce3eb;background:white;border-radius:9px;margin-bottom:12px}a{color:#155699;font-weight:600;text-underline-offset:4px}small{color:#38576e}h2{margin:5px 0 10px;font-size:18px;line-height:1.4}output{display:block;margin:24px 0 12px;font-weight:600}footer{margin:25px 0 55px;color:#51647b;font-size:14px}@media(max-width:550px){section{flex-direction:column}header div{font-size:12px}article{padding:16px}}
+</style>
+<header><div><b>VIETNAMLEGAL</b><span>BẢN THỬ 01</span></div></header>
+<main><h1>Tra cứu văn bản pháp luật</h1><p>Danh mục mẫu gồm 4 văn bản. Chưa xác minh tình trạng hiệu lực hiện tại.</p>
+<section><input id="q" type="search" placeholder="Nhập số hiệu hoặc tên văn bản" aria-label="Tìm văn bản">
+<select id="field" aria-label="Lĩnh vực"><option value="">Tất cả lĩnh vực</option></select></section>
+<output aria-live="polite"></output><div id="list"></div><footer>Tìm kiếm trên thiết bị. Chọn “Mở nguồn gốc” để truy cập Cổng Thông tin điện tử Chính phủ qua Internet.</footer></main>
+<script type="module">
+/*SEARCH*/
+const q=document.querySelector("#q"),field=document.querySelector("#field"),list=document.querySelector("#list")
+for(const f of new Set(records.map(r=>r.field))) field.add(new Option(f,f))
+function render(){
+  const rows=search(q.value,field.value)
+  document.querySelector("output").textContent=rows.length?rows.length+" văn bản":"Không tìm thấy. Hãy đổi từ khóa hoặc lĩnh vực."
+  list.replaceChildren()
+  for(const row of rows){
+    const article=document.createElement("article")
+    for(const [tag,value] of [["small",row.id+"  ·  "+row.field],["h2",row.title],["a","Mở nguồn gốc ↗"]]){
+      const el=document.createElement(tag)
+      el.textContent=value
+      if(tag==="a") Object.assign(el,{href:row.url,target:"_blank",rel:"noopener noreferrer"})
+      article.append(el)
+    }
+    list.append(article)
+  }
+}
+q.oninput=field.onchange=render
+render()
+</script></html>

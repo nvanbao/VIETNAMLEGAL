@@ -1,0 +1,15 @@
+.env*
+.dev.vars*
+*.pem
+*.key
+*.log
+node_modules/
+dist/
+private/
+evidence/
+*.sqlite*
+*.pdf
+*.doc*
+*.zip
+*.csv
+.wrangler/
