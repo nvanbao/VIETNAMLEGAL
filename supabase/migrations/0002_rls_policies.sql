@@ -249,3 +249,12 @@ $$;
 
 revoke all on function public.publish_document_version(uuid, text, text, text) from public;
 grant execute on function public.publish_document_version(uuid, text, text, text) to authenticated;
+
+-- Cấp quyền tầng SQL tường minh (tương thích cả khi tắt "Grant API access to new tables automatically")
+-- Lưu ý: mọi bảng đều đã bật RLS ở trên nên quyền thực tế vẫn do chính sách RLS quyết định.
+grant usage on schema public to authenticated, service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+revoke all privileges on all tables in schema public from anon;

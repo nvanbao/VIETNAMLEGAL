@@ -42,8 +42,11 @@ function mapFieldId(fieldName) {
 async function supabaseRequest(baseUrl, apiKey, endpoint, { method = "GET", body, prefer } = {}) {
   const headers = {
     apikey: apiKey,
-    Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json"
+  }
+  // Khóa JWT cũ (eyJ...) cần Authorization Bearer; khóa mới (sb_publishable_/sb_secret_) chỉ dùng header apikey
+  if (apiKey.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${apiKey}`
   }
   if (prefer) headers.Prefer = prefer
   const res = await fetch(`${baseUrl}${endpoint}`, {
@@ -75,7 +78,8 @@ async function main() {
   if (missing.length) {
     console.error(`Thiếu biến trong app/.env.local: ${missing.join(", ")}`)
     console.error("Hãy mở Supabase Dashboard -> Project Settings -> API Keys và dán khóa vào E:\\VIETNAMLEGAL\\app\\.env.local (không gửi khóa vào chat).")
-    process.exit(1)
+    process.exitCode = 1
+    return
   }
 
   console.log(`Đang kết nối Supabase tại ${baseUrl} ...`)
@@ -103,7 +107,8 @@ async function main() {
   )
   if (!upsertDocs.ok) {
     console.error(`Lỗi nạp bảng documents (HTTP ${upsertDocs.status}):`, upsertDocs.data?.message || upsertDocs.data)
-    process.exit(1)
+    process.exitCode = 1
+    return
   }
 
   const docIdByNumber = new Map()
@@ -137,7 +142,8 @@ async function main() {
   )
   if (!upsertFields.ok) {
     console.error(`Lỗi nạp document_fields (HTTP ${upsertFields.status}):`, upsertFields.data?.message || upsertFields.data)
-    process.exit(1)
+    process.exitCode = 1
+    return
   }
 
   const upsertVersions = await supabaseRequest(
@@ -148,7 +154,8 @@ async function main() {
   )
   if (!upsertVersions.ok) {
     console.error(`Lỗi nạp document_versions (HTTP ${upsertVersions.status}):`, upsertVersions.data?.message || upsertVersions.data)
-    process.exit(1)
+    process.exitCode = 1
+    return
   }
 
   console.log(`SEED_OK: Đã nạp/cập nhật idempotent ${docIdByNumber.size} văn bản, ${dfRows.length} liên kết lĩnh vực, ${versionRows.length} phiên bản v1.`)
