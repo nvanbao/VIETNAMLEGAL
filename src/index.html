@@ -504,6 +504,10 @@ th {
       <button type="button" data-view="compare">
         <span>So sánh &amp; Hiệu lực</span>
       </button>
+      <button type="button" data-view="ai">
+        <span>Trợ lý AI</span>
+        <span class="nav-tag">Công khai</span>
+      </button>
       <button type="button" data-view="review">
         <span>Kiểm duyệt</span>
         <span class="nav-tag" id="nav-review-count">0</span>
@@ -532,7 +536,7 @@ th {
       <!-- 1. KHO VĂN BẢN -->
       <section id="view-catalog" class="view-section">
         <h1>Tra cứu văn bản pháp luật</h1>
-        <p class="lead">Danh mục công khai gồm 4 văn bản tham chiếu đã đối chiếu metadata và tệp PDF ký số từ Cổng Thông tin điện tử Chính phủ. Tình trạng hiệu lực hiện tại cần người chuyên môn kiểm duyệt.</p>
+        <p class="lead" id="catalog-lead">Bộ mẫu Golden Sample gồm các văn bản thật đã thu thập từ Cổng Thông tin điện tử Chính phủ. Tình trạng hiệu lực hiện tại cần người chuyên môn kiểm duyệt.</p>
 
         <div class="search-bar" role="search">
           <input id="q" type="search" placeholder="Nhập số hiệu hoặc tên văn bản (có hoặc không dấu)" aria-label="Tìm văn bản">
@@ -567,6 +571,34 @@ th {
           <h2>B. Kết quả so khớp câu chữ từng điều khoản</h2>
           <div id="compare-summary" class="diff-summary"></div>
           <div id="compare-diff-list"></div>
+        </div>
+      </section>
+
+      <!-- 2B. TRỢ LÝ AI CÔNG KHAI -->
+      <section id="view-ai" class="view-section" hidden>
+        <h1>Trợ lý AI tra cứu công khai</h1>
+        <div class="notice notice-warn">
+          <strong>Cảnh báo bảo mật:</strong> Chỉ đặt câu hỏi về văn bản pháp luật công khai. <strong>Không nhập hồ sơ mật, tên thân chủ, số CCCD hoặc thông tin cá nhân.</strong> Khu vực này không nhận tải lên tài liệu.
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <h2 style="margin:0">Đặt câu hỏi đối chiếu căn cứ</h2>
+            <span class="badge badge-info" id="ai-mode-badge">Chế độ đối chiếu căn cứ cục bộ (chưa gắn Gemini API)</span>
+          </div>
+          <form id="public-ai-form" class="form-grid">
+            <div class="field-group" style="grid-column: 1 / -1">
+              <label for="public-ai-input">Câu hỏi hoặc số hiệu văn bản công khai</label>
+              <input id="public-ai-input" type="text" placeholder="Ví dụ: Luật Bảo vệ môi trường 72/2020/QH14 hoặc nghị định hướng dẫn" required>
+            </div>
+            <div class="btn-row" style="grid-column: 1 / -1">
+              <button type="submit" class="btn">Tra cứu căn cứ</button>
+              <button type="button" class="btn btn-secondary" id="public-ai-sample-btn">Thử câu hỏi mẫu</button>
+              <span id="ai-quota-badge" class="badge badge-ok" hidden></span>
+            </div>
+          </form>
+          <div id="public-ai-warnings" style="margin-top:12px" hidden></div>
+          <div id="public-ai-result" style="margin-top:12px"></div>
         </div>
       </section>
 
@@ -782,20 +814,23 @@ th {
 
 const STORAGE_KEY_VAULT = "vietnamlegal.encrypted.vault.v1"
 
-// Khởi tạo kho công khai & hàng chờ kiểm duyệt (biệt lập khỏi 4 bản ghi gốc)
-const catalogStore = createCatalogStore(records)
+// Khởi tạo kho công khai từ bộ mẫu Golden Sample (fallback về 4 bản ghi gốc nếu chưa có)
+const initialCatalog = typeof goldenSampleRecords !== "undefined" && goldenSampleRecords.length ? goldenSampleRecords : records
+const catalogStore = createCatalogStore(initialCatalog)
 
 // --- Điều hướng ---
 const navButtons = Array.from(document.querySelectorAll("#main-nav button[data-view]"))
 const viewSections = {
   catalog: document.querySelector("#view-catalog"),
   compare: document.querySelector("#view-compare"),
+  ai: document.querySelector("#view-ai"),
   review: document.querySelector("#view-review"),
   private: document.querySelector("#view-private")
 }
 const viewSubtitles = {
   catalog: "Kho văn bản công khai · Nguồn Cổng TTĐT Chính phủ",
   compare: "So sánh điều khoản · Tách biệt so khớp chữ và hiệu lực pháp lý",
+  ai: "Trợ lý AI công khai · Chỉ tra cứu văn bản đã duyệt, không nhận hồ sơ mật",
   review: "Hàng chờ nhập & kiểm duyệt trước khi công bố",
   private: "Khu vực riêng tư · Chỉ lưu mã hóa tại thiết bị"
 }
@@ -1002,6 +1037,75 @@ function renderCompare() {
 }
 compareSel.onchange = renderCompare
 renderCompare()
+
+// Cập nhật số lượng thực tế ở mô tả Kho văn bản
+document.querySelector("#catalog-lead").textContent =
+  `Bộ mẫu Golden Sample gồm ${initialCatalog.length} văn bản thật đã thu thập từ Cổng Thông tin điện tử Chính phủ (không lưu tệp PDF nặng trên cơ sở dữ liệu). Tình trạng hiệu lực hiện tại cần người chuyên môn kiểm duyệt.`
+
+// --- 2B. Trợ lý AI công khai ---
+const publicAiForm = document.querySelector("#public-ai-form")
+const publicAiInput = document.querySelector("#public-ai-input")
+const publicAiWarnings = document.querySelector("#public-ai-warnings")
+const publicAiResult = document.querySelector("#public-ai-result")
+const aiQuotaBadge = document.querySelector("#ai-quota-badge")
+const publicAiQuota = createQuotaGuard({ maxRpm: 10, maxRpd: 200 })
+
+document.querySelector("#public-ai-sample-btn").addEventListener("click", () => {
+  publicAiInput.value = "Luật Bảo vệ môi trường 72/2020/QH14"
+})
+
+publicAiForm.addEventListener("submit", async (e) => {
+  e.preventDefault()
+  publicAiWarnings.hidden = true
+  publicAiWarnings.replaceChildren()
+  publicAiResult.replaceChildren(el("span", { className: "badge badge-info", text: "Đang đối chiếu văn bản đã duyệt..." }))
+
+  const res = await answerPublicLegalQuery({
+    query: publicAiInput.value,
+    catalog: getPublicCatalog(catalogStore),
+    quotaGuard: publicAiQuota
+  })
+
+  const qStatus = publicAiQuota.getStatus()
+  aiQuotaBadge.hidden = false
+  aiQuotaBadge.className = qStatus.remainingDaily <= Math.ceil(qStatus.maxRpd * 0.25) ? "badge badge-warn" : "badge badge-ok"
+  aiQuotaBadge.textContent = `Còn ${qStatus.remainingDaily}/${qStatus.maxRpd} lượt thử hôm nay`
+
+  if (Array.isArray(res.warnings) && res.warnings.length) {
+    publicAiWarnings.hidden = false
+    for (const w of res.warnings) {
+      publicAiWarnings.append(el("div", { className: "notice notice-warn", style: "margin-bottom:8px", text: w }))
+    }
+  }
+
+  const answerBox = el(
+    "div",
+    { className: res.ok ? "notice" : "notice notice-err" },
+    el("p", { style: "margin:0;white-space:pre-wrap", text: res.answer })
+  )
+
+  const citeList = el("div", { style: "margin-top:12px" })
+  if (Array.isArray(res.citations) && res.citations.length) {
+    citeList.append(el("h3", { style: "margin:0 0 8px", text: "Căn cứ trích dẫn đã kiểm tra từ Kho văn bản" }))
+    for (const c of res.citations) {
+      const card = el(
+        "div",
+        { className: "doc-item", style: "padding:12px 14px" },
+        el(
+          "div",
+          { className: "doc-meta-top" },
+          el("span", { className: "doc-code", text: c.docId }),
+          el("span", { className: "badge badge-warn", text: c.effectiveStatus || "CHƯA XÁC MINH HIỆU LỰC" })
+        ),
+        el("div", { style: "font-weight:600;margin-bottom:6px", text: c.title }),
+        c.sourceUrl ? el("a", { href: c.sourceUrl, target: "_blank", rel: "noopener noreferrer", text: "Mở nguồn gốc ↗" }) : null
+      )
+      citeList.append(card)
+    }
+  }
+
+  publicAiResult.replaceChildren(answerBox, citeList)
+})
 
 // --- 3. Kiểm duyệt dữ liệu ---
 const ingForm = document.querySelector("#ingest-form")

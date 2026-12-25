@@ -12,11 +12,17 @@ mkdirSync("dist", { recursive: true })
 
 const modules = [
   "src/search.js",
+  "src/golden-sample.js",
   "src/ingestion.js",
   "src/compare.js",
+  "src/parser.js",
+  "src/rag.js",
   "src/vault.js"
 ]
-const bundled = modules.map((file) => `// === ${file} ===\n${toInlineScript(readFileSync(file, "utf8"))}`).join("\n\n")
+const bundled = modules
+  .filter((file) => existsSync(file))
+  .map((file) => `// === ${file} ===\n${toInlineScript(readFileSync(file, "utf8"))}`)
+  .join("\n\n")
 
 const html = readFileSync("src/index.html", "utf8").replace("/*SEARCH*/", () => bundled)
 writeFileSync("dist/index.html", html, "utf8")
