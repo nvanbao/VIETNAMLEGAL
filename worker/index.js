@@ -8,6 +8,7 @@ import {
 } from "../src/source-fetcher.js"
 import { goldenSampleRecords } from "../src/golden-sample.js"
 import { answerPublicLegalQuery } from "../src/rag.js"
+import { createGeminiModelClient } from "../src/gemini-client.js"
 
 const BASE_SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -211,13 +212,15 @@ export default {
       } catch {
         return jsonResponse({ error: "Dữ liệu yêu cầu không hợp lệ." }, 400)
       }
-      // Ở giai đoạn G03 chưa bật Gemini: trả chế độ đối chiếu căn cứ cục bộ minh bạch
+      const modelClient = env?.GEMINI_API_KEY
+        ? createGeminiModelClient({ apiKey: env.GEMINI_API_KEY })
+        : null
       const result = await answerPublicLegalQuery({
         query: String(body?.query || ""),
         catalog: goldenSampleRecords,
-        modelClient: null
+        modelClient
       })
-      return jsonResponse(result, result.ok ? 200 : 429)
+      return jsonResponse(result, result.code === "QUOTA_EXCEEDED" ? 429 : 200)
     }
 
     if (path === "/" || path === "/manifest.webmanifest" || path === "/sw.js") {

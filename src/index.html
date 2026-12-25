@@ -1060,16 +1060,47 @@ publicAiForm.addEventListener("submit", async (e) => {
   publicAiWarnings.replaceChildren()
   publicAiResult.replaceChildren(el("span", { className: "badge badge-info", text: "Đang đối chiếu văn bản đã duyệt..." }))
 
-  const res = await answerPublicLegalQuery({
-    query: publicAiInput.value,
-    catalog: getPublicCatalog(catalogStore),
-    quotaGuard: publicAiQuota
-  })
+  const aiModeBadge = document.querySelector("#ai-mode-badge")
+  const queryText = publicAiInput.value.trim()
+  let res = null
 
+  // Kiểm tra hạn mức cục bộ trước
+  const qCheck = publicAiQuota.checkAndConsume()
   const qStatus = publicAiQuota.getStatus()
   aiQuotaBadge.hidden = false
   aiQuotaBadge.className = qStatus.remainingDaily <= Math.ceil(qStatus.maxRpd * 0.25) ? "badge badge-warn" : "badge badge-ok"
   aiQuotaBadge.textContent = `Còn ${qStatus.remainingDaily}/${qStatus.maxRpd} lượt thử hôm nay`
+
+  if (!qCheck.allowed) {
+    res = { ok: false, code: qCheck.code, answer: qCheck.message, citations: [], warnings: [] }
+  } else {
+    try {
+      const apiRes = await fetch("/api/ai/public", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: queryText })
+      })
+      const apiJson = await apiRes.json()
+      res = apiJson
+      if (apiJson?.mode === "rag_verified_citations") {
+        aiModeBadge.className = "badge badge-ok"
+        aiModeBadge.textContent = "Đã kết nối Gemini Free Tier (RAG kiểm chứng căn cứ)"
+      } else {
+        aiModeBadge.className = "badge badge-info"
+        aiModeBadge.textContent = "Chế độ đối chiếu căn cứ cục bộ (chưa gắn Gemini API)"
+      }
+    } catch {
+      res = await answerPublicLegalQuery({
+        query: queryText,
+        catalog: getPublicCatalog(catalogStore)
+      })
+      aiModeBadge.className = "badge badge-info"
+      aiModeBadge.textContent = "Chế độ đối chiếu căn cứ cục bộ (ngoại tuyến)"
+    }
+    if (qCheck.warning && qCheck.message) {
+      res.warnings = [...(res.warnings || []), qCheck.message]
+    }
+  }
 
   if (Array.isArray(res.warnings) && res.warnings.length) {
     publicAiWarnings.hidden = false

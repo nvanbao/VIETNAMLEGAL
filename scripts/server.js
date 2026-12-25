@@ -1,15 +1,35 @@
 import "./build.js"
 import { createServer } from "node:http"
-import { readFileSync } from "node:fs"
+import { readFileSync, existsSync } from "node:fs"
 import {
   checkChinhPhuUpdates,
   fetchChinhPhuDocument,
   isAllowedOfficialSourceUrl
 } from "../src/source-fetcher.js"
+import { goldenSampleRecords } from "../src/golden-sample.js"
+import { answerPublicLegalQuery } from "../src/rag.js"
+import { createGeminiModelClient } from "../src/gemini-client.js"
 
 const html = readFileSync("dist/index.html")
 const manifest = readFileSync("dist/manifest.webmanifest")
 const sw = readFileSync("dist/sw.js")
+
+function loadLocalEnv() {
+  const vars = {}
+  if (!existsSync(".env.local")) return vars
+  for (const rawLine of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith("#")) continue
+    const eqIdx = line.indexOf("=")
+    if (eqIdx === -1) continue
+    const key = line.slice(0, eqIdx).trim()
+    const val = line.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, "")
+    vars[key] = val
+  }
+  return vars
+}
+
+const localEnv = { ...loadLocalEnv(), ...process.env }
 
 const BASE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -24,6 +44,30 @@ function sendJson(res, statusCode, payload) {
       "Cache-Control": "no-store"
     })
     .end(JSON.stringify(payload))
+}
+
+function readJsonBody(req, maxBytes = 64 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    let total = 0
+    req.on("data", (chunk) => {
+      total += chunk.length
+      if (total > maxBytes) {
+        reject(new Error("Payload quá lớn"))
+        req.destroy()
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on("end", () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"))
+      } catch {
+        reject(new Error("JSON không hợp lệ"))
+      }
+    })
+    req.on("error", reject)
+  })
 }
 
 createServer(async (req, res) => {
@@ -75,6 +119,23 @@ createServer(async (req, res) => {
         error: err?.message || "Không lấy được thông tin từ đường dẫn nguồn."
       })
     }
+  }
+  if (path === "/api/ai/public" && req.method === "POST") {
+    let body
+    try {
+      body = await readJsonBody(req)
+    } catch (err) {
+      return sendJson(res, 400, { error: err?.message || "Yêu cầu không hợp lệ." })
+    }
+    const modelClient = localEnv.GEMINI_API_KEY
+      ? createGeminiModelClient({ apiKey: localEnv.GEMINI_API_KEY })
+      : null
+    const result = await answerPublicLegalQuery({
+      query: String(body?.query || ""),
+      catalog: goldenSampleRecords,
+      modelClient
+    })
+    return sendJson(res, result.code === "QUOTA_EXCEEDED" ? 429 : 200, result)
   }
   return res.writeHead(404, BASE_HEADERS).end()
 }).listen(4173, "127.0.0.1", () => console.log("http://127.0.0.1:4173"))
