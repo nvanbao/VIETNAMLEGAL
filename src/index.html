@@ -427,6 +427,35 @@ th {
 .draft-card h4 { margin: 0 0 4px; color: var(--navy); font-size: 15px; }
 .draft-card p { margin: 4px 0 8px; white-space: pre-wrap; font-size: 14px; }
 
+/* Thu gọn mục bổ sung thủ công */
+.manual-details {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin-bottom: 16px;
+}
+.manual-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 14px;
+  list-style-position: inside;
+}
+.manual-details[open] summary {
+  color: var(--navy);
+  margin-bottom: 14px;
+}
+.fetch-url-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+@media (max-width: 900px) {
+  .fetch-url-row { grid-template-columns: 1fr; }
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .app-shell { grid-template-columns: minmax(0, 1fr); }
@@ -543,15 +572,44 @@ th {
 
       <!-- 3. KIỂM DUYỆT DỮ LIỆU -->
       <section id="view-review" class="view-section" hidden>
-        <h1>Hàng chờ nhập &amp; Kiểm duyệt dữ liệu</h1>
-        <p class="lead">Mọi văn bản mới đều phải qua kiểm duyệt trước khi xuất hiện trong Kho văn bản công khai. Nhập trùng không nhân đôi; nội dung thay đổi tạo phiên bản mới bất biến.</p>
+        <h1>Kiểm duyệt văn bản mới</h1>
+        <p class="lead">Hệ thống tự động quét văn bản mới từ nguồn chính thức và đưa vào hàng chờ. Người kiểm duyệt đối chiếu với bản gốc rồi chọn <strong>Duyệt &amp; Công bố</strong> hoặc <strong>Từ chối</strong>.</p>
 
-        <div class="notice">
-          <strong>Quy tắc phân quyền thử nghiệm:</strong> Vai trò <em>Nhân viên</em> chỉ được xem và đề xuất, bị từ chối khi bấm công bố. Chỉ <em>Kiểm duyệt viên</em> hoặc <em>Quản trị viên</em> mới được công bố.
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+            <div style="max-width:600px">
+              <h2 style="margin-bottom:4px">Nguồn thu thập tự động · Cổng TTĐT Chính phủ</h2>
+              <p style="margin:0;font-size:13px;color:var(--muted)">
+                Khi vận hành trực tuyến, tác vụ này tự chạy hằng ngày. Tại bản thử trên máy, bạn có thể bấm để lấy ngay các văn bản mới nhất từ <code>vanban.chinhphu.vn</code>.
+              </p>
+            </div>
+            <button type="button" class="btn" id="check-updates-btn">Kiểm tra văn bản mới từ Chính phủ</button>
+          </div>
+          <form id="fetch-url-form" class="fetch-url-row">
+            <input id="fetch-source-url" type="url" placeholder="Hoặc dán đường dẫn văn bản tại https://vanban.chinhphu.vn/..." aria-label="Đường dẫn văn bản chính thức">
+            <button type="submit" class="btn btn-secondary" id="fetch-source-btn">Lấy từ liên kết</button>
+          </form>
+          <div id="sync-status" style="margin-top:10px" hidden></div>
         </div>
 
         <div class="panel">
-          <h2>Nhập metadata ứng viên vào hàng chờ</h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+            <h2 style="margin:0">Hàng chờ kiểm duyệt</h2>
+            <div class="field-group" style="flex-direction:row;align-items:center;gap:8px">
+              <label for="actor-role" style="margin:0;white-space:nowrap">Vai trò thao tác:</label>
+              <select id="actor-role" style="width:auto">
+                <option value="staff">Nhân viên (không được duyệt)</option>
+                <option value="reviewer">Kiểm duyệt viên</option>
+                <option value="admin">Quản trị viên</option>
+              </select>
+            </div>
+          </div>
+          <div id="review-feedback" class="notice notice-err" hidden></div>
+          <div id="review-queue-list"></div>
+        </div>
+
+        <details class="manual-details" id="manual-ingest-details">
+          <summary>Bổ sung thủ công (chỉ dùng khi cổng nguồn lỗi hoặc nhập văn bản cũ)</summary>
           <form id="ingest-form" class="form-grid">
             <div class="field-group">
               <label for="ing-id">Số hiệu văn bản *</label>
@@ -584,7 +642,7 @@ th {
               <input id="ing-issuer" type="text" value="Chính phủ">
             </div>
             <div class="field-group">
-              <label for="ing-url">URL nguồn chính thức (bỏ trống để kiểm tra trạng thái chờ xác minh)</label>
+              <label for="ing-url">Đường dẫn nguồn chính thức (bỏ trống sẽ gắn chờ xác minh)</label>
               <input id="ing-url" type="url" placeholder="https://vanban.chinhphu.vn/...">
             </div>
             <div class="field-group">
@@ -596,28 +654,12 @@ th {
               <input id="ing-effective" type="text" placeholder="DD/MM/YYYY">
             </div>
             <div class="btn-row" style="grid-column: 1 / -1">
-              <button type="submit" class="btn">Thêm vào hàng chờ</button>
-              <button type="button" class="btn btn-secondary" id="ing-demo-btn">Điền mẫu kiểm thử giả lập</button>
+              <button type="submit" class="btn">Đưa vào hàng chờ</button>
+              <button type="button" class="btn btn-secondary" id="ing-demo-btn">Điền mẫu kiểm thử</button>
               <span id="ing-msg" class="badge badge-info" hidden></span>
             </div>
           </form>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-            <h2 style="margin:0">Hàng chờ xử lý</h2>
-            <div class="field-group" style="flex-direction:row;align-items:center;gap:8px">
-              <label for="actor-role" style="margin:0;white-space:nowrap">Vai trò thao tác:</label>
-              <select id="actor-role" style="width:auto">
-                <option value="staff">Nhân viên (không được duyệt)</option>
-                <option value="reviewer">Kiểm duyệt viên</option>
-                <option value="admin">Quản trị viên</option>
-              </select>
-            </div>
-          </div>
-          <div id="review-feedback" class="notice notice-err" hidden></div>
-          <div id="review-queue-list"></div>
-        </div>
+        </details>
       </section>
 
       <!-- 4. HỒ SƠ MẬT (LOCAL) -->
@@ -966,6 +1008,15 @@ const ingForm = document.querySelector("#ingest-form")
 const ingMsg = document.querySelector("#ing-msg")
 const reviewFeedback = document.querySelector("#review-feedback")
 const roleSel = document.querySelector("#actor-role")
+const syncStatusEl = document.querySelector("#sync-status")
+const checkUpdatesBtn = document.querySelector("#check-updates-btn")
+const fetchUrlForm = document.querySelector("#fetch-url-form")
+const fetchUrlInput = document.querySelector("#fetch-source-url")
+
+function showSyncStatus(text, cls = "badge-info") {
+  syncStatusEl.hidden = false
+  syncStatusEl.replaceChildren(el("span", { className: `badge ${cls}`, text }))
+}
 
 document.querySelector("#ing-demo-btn").addEventListener("click", () => {
   document.querySelector("#ing-id").value = "99/2026/NĐ-CP"
@@ -994,13 +1045,32 @@ function renderReviewQueue() {
   const container = document.querySelector("#review-queue-list")
   container.replaceChildren()
   if (!queue.length) {
-    container.append(el("p", { style: "color:var(--muted);margin:0", text: "Chưa có văn bản nào trong hàng chờ kiểm duyệt. Hãy nhập một bản ghi thử nghiệm ở biểu mẫu phía trên." }))
+    container.append(el("p", { style: "color:var(--muted);margin:0", text: "Hàng chờ hiện trống. Bấm “Kiểm tra văn bản mới từ Chính phủ” ở phía trên để lấy danh sách mới nhất chờ đối chiếu." }))
     syncNavCounts()
     return
   }
 
   for (const item of queue) {
     const st = statusLabelVi(item.reviewStatus)
+    const links = el("div", { className: "doc-links", style: "margin:8px 0 12px" })
+    if (item.sourceUrl) {
+      links.append(el("a", { href: item.sourceUrl, target: "_blank", rel: "noopener noreferrer", text: "Đối chiếu nguồn gốc ↗" }))
+    }
+    if (Array.isArray(item.pdfUrls)) {
+      item.pdfUrls.forEach((pdfUrl, idx) => {
+        links.append(el("a", { href: pdfUrl, target: "_blank", rel: "noopener noreferrer", text: idx === 0 ? "Tệp PDF gốc ↗" : `Phụ lục/Tệp ${idx + 1} ↗` }))
+      })
+    }
+
+    const details = el(
+      "div",
+      { className: "doc-details" },
+      el("div", {}, el("strong", { text: "Cơ quan: " }), item.issuer || "Chưa rõ"),
+      el("div", {}, el("strong", { text: "Ngày ban hành: " }), item.issuedAt || "Chưa rõ"),
+      el("div", {}, el("strong", { text: "Hiệu lực ban đầu: " }), item.effectiveAt || "Chưa rõ"),
+      el("div", {}, el("strong", { text: "Loại: " }), item.type || "Chưa phân loại")
+    )
+
     const card = el(
       "div",
       { className: "doc-item" },
@@ -1012,10 +1082,11 @@ function renderReviewQueue() {
         el("span", { text: item.field })
       ),
       el("h2", { text: item.title }),
+      details,
       item.missingReasons?.length
         ? el("p", { style: "font-size:13px;color:var(--warn-fg);margin:4px 0 8px", text: `Thiếu thông tin: ${item.missingReasons.join("; ")}` })
         : null,
-      el("p", { className: "mono", style: "color:var(--muted);margin:4px 0 10px", text: `Mã kiểm tra: ${item.contentHash.slice(0, 24)}...` }),
+      links.childNodes.length ? links : null,
       el(
         "div",
         { className: "btn-row" },
@@ -1052,6 +1123,75 @@ function renderReviewQueue() {
   })
   syncNavCounts()
 }
+
+checkUpdatesBtn.addEventListener("click", async () => {
+  checkUpdatesBtn.disabled = true
+  showSyncStatus("Đang kiểm tra văn bản mới từ Cổng TTĐT Chính phủ...", "badge-info")
+  try {
+    const res = await fetch("/api/check-updates")
+    const data = await res.json()
+    if (!res.ok) {
+      throw new Error(data?.error || "Không kiểm tra được nguồn chính thức.")
+    }
+    let added = 0
+    let dup = 0
+    let updated = 0
+    for (const item of data.items || []) {
+      const r = await ingestRecord(catalogStore, {
+        ...item,
+        fileSha256: item.htmlSha256 || null,
+        actor: "source-fetcher"
+      })
+      if (r.action === "created") added++
+      else if (r.action === "new_version") updated++
+      else dup++
+    }
+    const errNote = data.errors?.length ? ` · ${data.errors.length} liên kết lỗi tạm thời` : ""
+    showSyncStatus(`Đã quét ${data.items?.length || 0} văn bản: ${added} mới, ${updated} phiên bản mới, ${dup} đã có/bỏ qua trùng${errNote}.`, added > 0 || updated > 0 ? "badge-ok" : "badge-info")
+    renderReviewQueue()
+  } catch (err) {
+    showSyncStatus(err?.message || "Không kết nối được nguồn chính thức.", "badge-err")
+  } finally {
+    checkUpdatesBtn.disabled = false
+  }
+})
+
+fetchUrlForm.addEventListener("submit", async (e) => {
+  e.preventDefault()
+  const rawUrl = fetchUrlInput.value.trim()
+  if (!rawUrl) {
+    showSyncStatus("Vui lòng dán đường dẫn từ https://vanban.chinhphu.vn/.", "badge-warn")
+    return
+  }
+  const btn = document.querySelector("#fetch-source-btn")
+  btn.disabled = true
+  showSyncStatus("Đang lấy thông tin văn bản từ nguồn...", "badge-info")
+  try {
+    const res = await fetch(`/api/fetch-source?url=${encodeURIComponent(rawUrl)}`)
+    const data = await res.json()
+    if (!res.ok || !data?.item) {
+      throw new Error(data?.error || "Không lấy được văn bản từ liên kết.")
+    }
+    const r = await ingestRecord(catalogStore, {
+      ...data.item,
+      fileSha256: data.item.htmlSha256 || null,
+      actor: "source-fetcher"
+    })
+    if (r.action === "duplicate") {
+      showSyncStatus(`Văn bản ${data.item.id} đã có trong hệ thống (không nhân đôi).`, "badge-warn")
+    } else if (r.action === "new_version") {
+      showSyncStatus(`Đã tạo phiên bản mới v${r.version.versionNo} cho ${data.item.id} trong hàng chờ.`, "badge-info")
+    } else {
+      showSyncStatus(`Đã lấy ${data.item.id} từ Chính phủ và đưa vào hàng chờ kiểm duyệt.`, "badge-ok")
+    }
+    fetchUrlInput.value = ""
+    renderReviewQueue()
+  } catch (err) {
+    showSyncStatus(err?.message || "Lỗi khi lấy văn bản từ liên kết.", "badge-err")
+  } finally {
+    btn.disabled = false
+  }
+})
 
 ingForm.addEventListener("submit", async (e) => {
   e.preventDefault()
