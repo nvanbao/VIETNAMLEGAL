@@ -1,0 +1,15 @@
+name = "vietnamlegal"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[triggers]
+# 23:00 UTC = 06:00 sáng giờ Việt Nam (Asia/Ho_Chi_Minh) hằng ngày
+crons = ["0 23 * * *"]
+
+[vars]
+APP_ENV = "free-tier"
+TIMEZONE = "Asia/Ho_Chi_Minh"
