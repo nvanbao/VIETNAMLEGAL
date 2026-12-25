@@ -170,6 +170,7 @@ export default {
         env: env?.APP_ENV || "free-tier",
         supabaseConfigured: Boolean(env?.SUPABASE_URL && env?.SUPABASE_SERVICE_ROLE_KEY),
         geminiConfigured: Boolean(env?.GEMINI_API_KEY),
+        emailConfigured: Boolean(env?.EMAIL_PROVIDER && env?.EMAIL_API_KEY && env?.EMAIL_SENDER),
         timestamp: new Date().toISOString()
       })
     }

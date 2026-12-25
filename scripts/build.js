@@ -27,7 +27,7 @@ const bundled = modules
 const html = readFileSync("src/index.html", "utf8").replace("/*SEARCH*/", () => bundled)
 writeFileSync("dist/index.html", html, "utf8")
 
-for (const asset of ["manifest.webmanifest", "sw.js"]) {
+for (const asset of ["manifest.webmanifest", "sw.js", "_headers"]) {
   if (existsSync(`src/${asset}`)) {
     copyFileSync(`src/${asset}`, `dist/${asset}`)
   }
