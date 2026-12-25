@@ -1,32 +1,1266 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VIETNAMLEGAL · Tra cứu văn bản</title>
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173653">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>VIETNAMLEGAL · Hệ thống tra cứu văn bản pháp luật</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#173653;font:16px/1.55 system-ui,sans-serif}header{background:#173653;color:white}main,header div{width:min(920px,92%);margin:auto}header div{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:14px;letter-spacing:.08em}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.035em;margin:40px 0 8px}p{margin:0 0 22px;color:#51647b}section{display:flex;gap:12px}input,select{font:inherit;color:inherit;background:white;padding:13px;border:1px solid #a5b6c8;border-radius:7px;min-width:0}input{flex:1}article{padding:19px 22px;border:1px solid #dce3eb;background:white;border-radius:9px;margin-bottom:12px}a{color:#155699;font-weight:600;text-underline-offset:4px}small{color:#38576e}h2{margin:5px 0 10px;font-size:18px;line-height:1.4}output{display:block;margin:24px 0 12px;font-weight:600}footer{margin:25px 0 55px;color:#51647b;font-size:14px}@media(max-width:550px){section{flex-direction:column}header div{font-size:12px}article{padding:16px}}
+:root {
+  --navy: #173653;
+  --navy-dark: #10273d;
+  --navy-soft: #eef3f8;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --border: #d5dee8;
+  --text: #172b3d;
+  --muted: #526477;
+  --link: #155699;
+  --ok-bg: #e7f5ee;
+  --ok-fg: #145a38;
+  --warn-bg: #fff5e0;
+  --warn-fg: #7a4b00;
+  --err-bg: #fdecec;
+  --err-fg: #8c2323;
+  --info-bg: #e8f1fb;
+  --info-fg: #15457a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+a { color: var(--link); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 2px solid #1e64b7;
+  outline-offset: 2px;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--navy);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  gap: 18px;
+}
+.brand {
+  padding: 4px 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.16);
+}
+.brand strong {
+  display: block;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+}
+.brand span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.78);
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nav button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(255,255,255,0.88);
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.nav button:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.nav button[aria-current="page"] {
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+}
+.nav .nav-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.18);
+  color: #fff;
+  white-space: nowrap;
+}
+.nav button[aria-current="page"] .nav-tag {
+  background: var(--navy-soft);
+  color: var(--navy);
+}
+.sidebar-foot {
+  margin-top: auto;
+  padding: 12px 10px 0;
+  border-top: 1px solid rgba(255,255,255,0.16);
+  font-size: 12px;
+  color: rgba(255,255,255,0.76);
+}
+
+/* Main */
+.main-area {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.topbar-title {
+  font-size: 14px;
+  color: var(--muted);
+}
+.topbar-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.content {
+  width: min(1040px, 100%);
+  padding: 24px 28px 48px;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 3vw, 28px);
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+.lead {
+  margin: 0 0 20px;
+  color: var(--muted);
+  max-width: 72ch;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.panel h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: var(--navy);
+}
+.panel h3 {
+  margin: 14px 0 8px;
+  font-size: 15px;
+  color: var(--navy);
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  line-height: 1.3;
+}
+.badge-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: #f0d7a0; }
+.badge-ok { background: var(--ok-bg); color: var(--ok-fg); border-color: #b7dfc8; }
+.badge-err { background: var(--err-bg); color: var(--err-fg); border-color: #efc0c0; }
+.badge-info { background: var(--info-bg); color: var(--info-fg); border-color: #c2daf3; }
+.badge-local { background: var(--navy); color: #fff; }
+
+/* Notices */
+.notice {
+  border-left: 4px solid var(--navy);
+  background: var(--navy-soft);
+  padding: 12px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.notice-warn {
+  border-left-color: #9e6500;
+  background: var(--warn-bg);
+  color: #5c3a00;
+}
+.notice-err {
+  border-left-color: #a62626;
+  background: var(--err-bg);
+  color: #6b1a1a;
+}
+
+/* Forms */
+.search-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px 150px 150px;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.field-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+}
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #aab8c7;
+  border-radius: 6px;
+  background: #fff;
+}
+textarea { resize: vertical; min-height: 110px; }
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.btn {
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+.btn:hover { background: var(--navy-dark); }
+.btn-secondary {
+  background: #fff;
+  color: var(--navy);
+}
+.btn-secondary:hover { background: var(--navy-soft); }
+.btn-danger {
+  background: #fff;
+  color: var(--err-fg);
+  border-color: #d69c9c;
+}
+.btn-danger:hover { background: var(--err-bg); }
+.btn-sm { padding: 6px 10px; font-size: 13px; }
+
+/* Document cards */
+.doc-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.doc-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.doc-code {
+  font-weight: 700;
+  color: var(--navy);
+}
+.doc-item h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.doc-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid #ebeff4;
+}
+.doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+}
+
+/* Diff */
+.diff-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.diff-row {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: #fff;
+}
+.diff-row-head {
+  background: #f0f4f8;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.diff-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.diff-col {
+  padding: 12px;
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+.diff-col + .diff-col {
+  border-left: 1px solid var(--border);
+}
+.diff-col-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.diff-modified .diff-col-old { background: #fff7f7; }
+.diff-modified .diff-col-new { background: #f2fbf6; }
+.diff-added .diff-col-new { background: #f2fbf6; }
+.diff-removed .diff-col-old { background: #fff7f7; }
+.diff-note {
+  padding: 7px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  background: #fafbfc;
+  border-top: 1px solid #edf1f5;
+}
+
+.status-line {
+  font-weight: 600;
+  margin: 12px 0;
+  color: var(--navy);
+}
+.view-section[hidden] { display: none !important; }
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  background: #f0f4f8;
+  color: var(--navy);
+  font-weight: 700;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+.footer-note {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Vault draft list */
+.draft-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+.draft-card h4 { margin: 0 0 4px; color: var(--navy); font-size: 15px; }
+.draft-card p { margin: 4px 0 8px; white-space: pre-wrap; font-size: 14px; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { padding: 12px 12px 10px; gap: 10px; min-width: 0; max-width: 100%; }
+  .brand { padding: 0 2px 8px; }
+  .nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .nav button {
+    white-space: nowrap;
+    padding: 8px 10px;
+    font-size: 13px;
+    flex: 0 1 auto;
+  }
+  .sidebar-foot { display: none; }
+  .topbar { padding: 12px 16px; }
+  .content { padding: 16px 14px 40px; }
+  .search-bar { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .diff-cols { grid-template-columns: 1fr; }
+  .diff-col + .diff-col { border-left: 0; }
+}
+@media (max-width: 550px) {
+  .doc-item { padding: 14px; }
+  .panel { padding: 14px; }
+  .doc-details { grid-template-columns: 1fr; }
+}
 </style>
-<header><div><b>VIETNAMLEGAL</b><span>BẢN THỬ 01</span></div></header>
-<main><h1>Tra cứu văn bản pháp luật</h1><p>Danh mục mẫu gồm 4 văn bản. Chưa xác minh tình trạng hiệu lực hiện tại.</p>
-<section><input id="q" type="search" placeholder="Nhập số hiệu hoặc tên văn bản" aria-label="Tìm văn bản">
-<select id="field" aria-label="Lĩnh vực"><option value="">Tất cả lĩnh vực</option></select></section>
-<output aria-live="polite"></output><div id="list"></div><footer>Tìm kiếm trên thiết bị. Chọn “Mở nguồn gốc” để truy cập Cổng Thông tin điện tử Chính phủ qua Internet.</footer></main>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Điều hướng chính">
+    <div class="brand">
+      <strong>VIETNAMLEGAL</strong>
+      <span>Tra cứu &amp; Đối chiếu pháp luật</span>
+    </div>
+    <nav class="nav" id="main-nav">
+      <button type="button" data-view="catalog" aria-current="page">
+        <span>Kho văn bản</span>
+        <span class="nav-tag" id="nav-catalog-count">4</span>
+      </button>
+      <button type="button" data-view="compare">
+        <span>So sánh &amp; Hiệu lực</span>
+      </button>
+      <button type="button" data-view="review">
+        <span>Kiểm duyệt</span>
+        <span class="nav-tag" id="nav-review-count">0</span>
+      </button>
+      <button type="button" data-view="private">
+        <span>Hồ sơ mật</span>
+        <span class="nav-tag">Local</span>
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      Bản Sprint 0 mở rộng · Chi phí vận hành: 0 đ.<br>
+      Không quảng cáo · Không gửi hồ sơ mật ra ngoài.
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-subtitle">Kho văn bản công khai · Nguồn Cổng TTĐT Chính phủ</div>
+      <div class="topbar-badges">
+        <span class="badge badge-info" id="net-status">Đang hoạt động cục bộ</span>
+        <span class="badge badge-warn">Chưa xác minh hiệu lực hiện tại</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 1. KHO VĂN BẢN -->
+      <section id="view-catalog" class="view-section">
+        <h1>Tra cứu văn bản pháp luật</h1>
+        <p class="lead">Danh mục công khai gồm 4 văn bản tham chiếu đã đối chiếu metadata và tệp PDF ký số từ Cổng Thông tin điện tử Chính phủ. Tình trạng hiệu lực hiện tại cần người chuyên môn kiểm duyệt.</p>
+
+        <div class="search-bar" role="search">
+          <input id="q" type="search" placeholder="Nhập số hiệu hoặc tên văn bản (có hoặc không dấu)" aria-label="Tìm văn bản">
+          <select id="field" aria-label="Lĩnh vực"><option value="">Tất cả lĩnh vực</option></select>
+          <select id="issuer" aria-label="Cơ quan ban hành"><option value="">Tất cả cơ quan</option></select>
+          <select id="doc-type" aria-label="Loại văn bản"><option value="">Tất cả loại</option></select>
+        </div>
+
+        <output id="result-count" class="status-line" aria-live="polite"></output>
+        <div id="list"></div>
+      </section>
+
+      <!-- 2. SO SÁNH & HIỆU LỰC -->
+      <section id="view-compare" class="view-section" hidden>
+        <h1>So sánh điều khoản &amp; Hiệu lực pháp lý</h1>
+        <p class="lead">Tách biệt rõ giữa <strong>so khớp câu chữ</strong> và <strong>kết luận hiệu lực pháp lý</strong>. Không tự động đánh dấu văn bản gốc hết hiệu lực chỉ vì nội dung giống nhau hoặc bị sửa đổi một khoản.</p>
+
+        <div class="panel">
+          <div class="field-group" style="max-width:520px">
+            <label for="compare-case">Chọn tình huống kiểm thử cấu trúc</label>
+            <select id="compare-case"></select>
+          </div>
+          <div id="compare-case-meta" style="margin-top:12px"></div>
+        </div>
+
+        <div class="panel">
+          <h2>A. Kết luận hiệu lực pháp lý (riêng biệt với so khớp chữ)</h2>
+          <div id="compare-legal-status"></div>
+        </div>
+
+        <div class="panel">
+          <h2>B. Kết quả so khớp câu chữ từng điều khoản</h2>
+          <div id="compare-summary" class="diff-summary"></div>
+          <div id="compare-diff-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. KIỂM DUYỆT DỮ LIỆU -->
+      <section id="view-review" class="view-section" hidden>
+        <h1>Hàng chờ nhập &amp; Kiểm duyệt dữ liệu</h1>
+        <p class="lead">Mọi văn bản mới đều phải qua kiểm duyệt trước khi xuất hiện trong Kho văn bản công khai. Nhập trùng không nhân đôi; nội dung thay đổi tạo phiên bản mới bất biến.</p>
+
+        <div class="notice">
+          <strong>Quy tắc phân quyền thử nghiệm:</strong> Vai trò <em>Nhân viên</em> chỉ được xem và đề xuất, bị từ chối khi bấm công bố. Chỉ <em>Kiểm duyệt viên</em> hoặc <em>Quản trị viên</em> mới được công bố.
+        </div>
+
+        <div class="panel">
+          <h2>Nhập metadata ứng viên vào hàng chờ</h2>
+          <form id="ingest-form" class="form-grid">
+            <div class="field-group">
+              <label for="ing-id">Số hiệu văn bản *</label>
+              <input id="ing-id" type="text" placeholder="Ví dụ: 99/2026/NĐ-CP" required>
+            </div>
+            <div class="field-group">
+              <label for="ing-title">Tên văn bản *</label>
+              <input id="ing-title" type="text" placeholder="Tên trích yếu văn bản" required>
+            </div>
+            <div class="field-group">
+              <label for="ing-field">Lĩnh vực</label>
+              <select id="ing-field">
+                <option value="Môi trường">Môi trường</option>
+                <option value="Dân sự">Dân sự</option>
+                <option value="Xây dựng">Xây dựng</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="ing-type">Loại văn bản</label>
+              <select id="ing-type">
+                <option value="Nghị định">Nghị định</option>
+                <option value="Luật">Luật</option>
+                <option value="Thông tư">Thông tư</option>
+                <option value="Quyết định">Quyết định</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="ing-issuer">Cơ quan ban hành</label>
+              <input id="ing-issuer" type="text" value="Chính phủ">
+            </div>
+            <div class="field-group">
+              <label for="ing-url">URL nguồn chính thức (bỏ trống để kiểm tra trạng thái chờ xác minh)</label>
+              <input id="ing-url" type="url" placeholder="https://vanban.chinhphu.vn/...">
+            </div>
+            <div class="field-group">
+              <label for="ing-issued">Ngày ban hành</label>
+              <input id="ing-issued" type="text" placeholder="DD/MM/YYYY">
+            </div>
+            <div class="field-group">
+              <label for="ing-effective">Ngày có hiệu lực</label>
+              <input id="ing-effective" type="text" placeholder="DD/MM/YYYY">
+            </div>
+            <div class="btn-row" style="grid-column: 1 / -1">
+              <button type="submit" class="btn">Thêm vào hàng chờ</button>
+              <button type="button" class="btn btn-secondary" id="ing-demo-btn">Điền mẫu kiểm thử giả lập</button>
+              <span id="ing-msg" class="badge badge-info" hidden></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+            <h2 style="margin:0">Hàng chờ xử lý</h2>
+            <div class="field-group" style="flex-direction:row;align-items:center;gap:8px">
+              <label for="actor-role" style="margin:0;white-space:nowrap">Vai trò thao tác:</label>
+              <select id="actor-role" style="width:auto">
+                <option value="staff">Nhân viên (không được duyệt)</option>
+                <option value="reviewer">Kiểm duyệt viên</option>
+                <option value="admin">Quản trị viên</option>
+              </select>
+            </div>
+          </div>
+          <div id="review-feedback" class="notice notice-err" hidden></div>
+          <div id="review-queue-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. HỒ SƠ MẬT (LOCAL) -->
+      <section id="view-private" class="view-section" hidden>
+        <h1>Hồ sơ mật &amp; Soạn thảo cục bộ</h1>
+        <div class="notice notice-warn">
+          <span class="badge badge-local" style="margin-right:6px">CHỈ LƯU CỤC BỘ</span>
+          <strong>Dữ liệu tại đây được mã hóa bằng mật khẩu trên chính thiết bị của bạn.</strong> Tuyệt đối không gửi lên dịch vụ trực tuyến, kho lưu trữ đám mây, email hay trợ lý AI trực tuyến. Hãy dùng dữ liệu giả lập khi kiểm thử.
+        </div>
+
+        <!-- Trạng thái khóa -->
+        <div id="vault-locked-panel" class="panel">
+          <h2>Mở khóa hoặc tạo kho hồ sơ mật trên máy này</h2>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:14px">
+            Hệ thống không giữ mật khẩu của bạn trên máy chủ. Nếu quên mật khẩu, dữ liệu đã mã hóa sẽ không thể khôi phục.
+          </p>
+          <div class="form-grid" style="max-width:560px">
+            <div class="field-group" style="grid-column: 1 / -1">
+              <label for="vault-pass">Mật khẩu mở khóa (tối thiểu 6 ký tự)</label>
+              <input id="vault-pass" type="password" autocomplete="new-password" placeholder="Nhập mật khẩu kho hồ sơ">
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:12px">
+            <button type="button" class="btn" id="vault-unlock-btn">Mở khóa / Khởi tạo kho</button>
+            <button type="button" class="btn btn-secondary" id="vault-restore-toggle-btn">Khôi phục từ tệp sao lưu</button>
+          </div>
+          <div id="vault-lock-msg" style="margin-top:10px"></div>
+        </div>
+
+        <!-- Trạng thái đã mở khóa -->
+        <div id="vault-open-panel" hidden>
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+              <div>
+                <span class="badge badge-ok">Đã mở khóa cục bộ</span>
+                <span id="vault-save-status" style="margin-left:8px;font-size:13px;color:var(--muted)">Chưa có thay đổi</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="vault-export-btn">Xuất sao lưu mã hóa</button>
+                <button type="button" class="btn btn-danger btn-sm" id="vault-lock-btn">Khóa kho ngay</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Soạn thảo hồ sơ / Ghi chú vụ việc</h2>
+            <div class="form-grid">
+              <div class="field-group" style="grid-column: 1 / -1">
+                <label for="draft-title">Tiêu đề hồ sơ</label>
+                <input id="draft-title" type="text" placeholder="[MẪU GIẢ LẬP] Ghi chú nghiên cứu vụ việc">
+              </div>
+              <div class="field-group" style="grid-column: 1 / -1">
+                <label for="draft-body">Nội dung bản nháp (chỉ lưu mã hóa tại thiết bị)</label>
+                <textarea id="draft-body" placeholder="Nhập nội dung soạn thảo riêng tư..."></textarea>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:10px">
+              <button type="button" class="btn" id="draft-save-btn">Lưu mã hóa trên máy</button>
+              <button type="button" class="btn btn-secondary" id="draft-sample-btn">Tạo hồ sơ mẫu giả lập</button>
+            </div>
+            <div id="vault-draft-list" style="margin-top:16px"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Trợ lý AI chạy tại máy (Không dùng AI trực tuyến)</h2>
+            <p style="margin:0 0 10px;color:var(--muted);font-size:14px">
+              Chỉ kết nối tới dịch vụ AI cài trên chính máy tính này (địa chỉ nội bộ <code>127.0.0.1</code>). Nếu AI nội bộ tắt hoặc lỗi, hệ thống sẽ báo trạng thái và tuyệt đối <strong>không chuyển sang AI đám mây</strong>.
+            </p>
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="local-ai-endpoint">Địa chỉ AI nội bộ</label>
+                <input id="local-ai-endpoint" type="url" value="http://127.0.0.1:11434">
+              </div>
+              <div class="field-group">
+                <label for="local-ai-model">Tên mô hình trên máy</label>
+                <input id="local-ai-model" type="text" value="qwen2.5:1.5b">
+              </div>
+              <div class="field-group" style="grid-column: 1 / -1">
+                <label for="local-ai-prompt">Câu hỏi kiểm tra</label>
+                <input id="local-ai-prompt" type="text" placeholder="Tóm tắt ngắn hồ sơ giả lập đang mở">
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:10px">
+              <button type="button" class="btn btn-secondary" id="local-ai-send-btn">Gửi tới AI tại máy</button>
+            </div>
+            <div id="local-ai-output" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <!-- Khôi phục từ sao lưu -->
+        <div id="vault-restore-panel" class="panel" hidden>
+          <h2>Khôi phục từ tệp sao lưu mã hóa</h2>
+          <div class="form-grid">
+            <div class="field-group" style="grid-column: 1 / -1">
+              <label for="restore-json">Dán nội dung tệp sao lưu (.vlvault.json) hoặc chọn tệp</label>
+              <input id="restore-file" type="file" accept=".json,.vlvault.json">
+              <textarea id="restore-json" placeholder="{ &quot;backupType&quot;: &quot;VIETNAMLEGAL_LOCAL_BACKUP&quot;, ... }"></textarea>
+            </div>
+            <div class="field-group" style="grid-column: 1 / -1">
+              <label for="restore-pass">Mật khẩu của bản sao lưu</label>
+              <input id="restore-pass" type="password" placeholder="Nhập mật khẩu sao lưu">
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <button type="button" class="btn" id="restore-run-btn">Kiểm tra toàn vẹn &amp; Khôi phục</button>
+          </div>
+          <div id="restore-msg" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        Tìm kiếm công khai chạy trực tiếp trên thiết bị. Chọn “Mở nguồn gốc” để đối chiếu trên Cổng Thông tin điện tử Chính phủ. Khu vực Hồ sơ mật tách biệt hoàn toàn và không gửi dữ liệu ra mạng.
+      </footer>
+    </main>
+  </div>
+</div>
+
 <script type="module">
 /*SEARCH*/
-const q=document.querySelector("#q"),field=document.querySelector("#field"),list=document.querySelector("#list")
-for(const f of new Set(records.map(r=>r.field))) field.add(new Option(f,f))
-function render(){
-  const rows=search(q.value,field.value)
-  document.querySelector("output").textContent=rows.length?rows.length+" văn bản":"Không tìm thấy. Hãy đổi từ khóa hoặc lĩnh vực."
-  list.replaceChildren()
-  for(const row of rows){
-    const article=document.createElement("article")
-    for(const [tag,value] of [["small",row.id+"  ·  "+row.field],["h2",row.title],["a","Mở nguồn gốc ↗"]]){
-      const el=document.createElement(tag)
-      el.textContent=value
-      if(tag==="a") Object.assign(el,{href:row.url,target:"_blank",rel:"noopener noreferrer"})
-      article.append(el)
+
+const STORAGE_KEY_VAULT = "vietnamlegal.encrypted.vault.v1"
+
+// Khởi tạo kho công khai & hàng chờ kiểm duyệt (biệt lập khỏi 4 bản ghi gốc)
+const catalogStore = createCatalogStore(records)
+
+// --- Điều hướng ---
+const navButtons = Array.from(document.querySelectorAll("#main-nav button[data-view]"))
+const viewSections = {
+  catalog: document.querySelector("#view-catalog"),
+  compare: document.querySelector("#view-compare"),
+  review: document.querySelector("#view-review"),
+  private: document.querySelector("#view-private")
+}
+const viewSubtitles = {
+  catalog: "Kho văn bản công khai · Nguồn Cổng TTĐT Chính phủ",
+  compare: "So sánh điều khoản · Tách biệt so khớp chữ và hiệu lực pháp lý",
+  review: "Hàng chờ nhập & kiểm duyệt trước khi công bố",
+  private: "Khu vực riêng tư · Chỉ lưu mã hóa tại thiết bị"
+}
+
+function switchView(name) {
+  for (const btn of navButtons) {
+    if (btn.dataset.view === name) {
+      btn.setAttribute("aria-current", "page")
+    } else {
+      btn.removeAttribute("aria-current")
     }
-    list.append(article)
+  }
+  for (const [k, el] of Object.entries(viewSections)) {
+    el.hidden = k !== name
+  }
+  document.querySelector("#topbar-subtitle").textContent = viewSubtitles[name] || ""
+}
+for (const btn of navButtons) {
+  btn.addEventListener("click", () => switchView(btn.dataset.view))
+}
+
+// --- Trạng thái mạng ---
+function updateNetBadge() {
+  const el = document.querySelector("#net-status")
+  if (navigator.onLine) {
+    el.textContent = "Đang hoạt động cục bộ (có mạng)"
+    el.className = "badge badge-info"
+  } else {
+    el.textContent = "Ngoại tuyến · Chỉ hiển thị bản đã tải"
+    el.className = "badge badge-warn"
   }
 }
-q.oninput=field.onchange=render
-render()
-</script></html>
+window.addEventListener("online", updateNetBadge)
+window.addEventListener("offline", updateNetBadge)
+updateNetBadge()
+
+// --- Helper tạo DOM an toàn (chống XSS, không dùng innerHTML với dữ liệu động) ---
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue
+    if (k === "className") node.className = v
+    else if (k === "text") node.textContent = v
+    else node.setAttribute(k, v === true ? "" : String(v))
+  }
+  for (const c of children) {
+    if (c === null || c === undefined || c === false) continue
+    node.append(typeof c === "string" ? document.createTextNode(c) : c)
+  }
+  return node
+}
+
+function syncNavCounts() {
+  document.querySelector("#nav-catalog-count").textContent = String(getPublicCatalog(catalogStore).length)
+  document.querySelector("#nav-review-count").textContent = String(getReviewQueue(catalogStore).length)
+}
+
+// --- 1. Kho văn bản ---
+const qInput = document.querySelector("#q")
+const fieldSel = document.querySelector("#field")
+const issuerSel = document.querySelector("#issuer")
+const typeSel = document.querySelector("#doc-type")
+const listEl = document.querySelector("#list")
+const outEl = document.querySelector("#result-count")
+
+function populateCatalogFilters() {
+  const pub = getPublicCatalog(catalogStore)
+  const fillSelect = (sel, values, defaultLabel) => {
+    const prev = sel.value
+    sel.replaceChildren(new Option(defaultLabel, ""))
+    for (const val of values) sel.add(new Option(val, val))
+    if (values.includes(prev)) sel.value = prev
+  }
+  fillSelect(fieldSel, Array.from(new Set(pub.map((r) => r.field).filter(Boolean))), "Tất cả lĩnh vực")
+  fillSelect(issuerSel, Array.from(new Set(pub.map((r) => r.issuer).filter(Boolean))), "Tất cả cơ quan")
+  fillSelect(typeSel, Array.from(new Set(pub.map((r) => r.type).filter(Boolean))), "Tất cả loại")
+}
+
+function renderCatalog() {
+  const pub = getPublicCatalog(catalogStore)
+  const rows = advancedSearch(pub, {
+    query: qInput.value,
+    field: fieldSel.value,
+    issuer: issuerSel.value,
+    type: typeSel.value
+  })
+  outEl.textContent = rows.length ? `${rows.length} văn bản` : "Không tìm thấy. Hãy đổi từ khóa hoặc lĩnh vực."
+  listEl.replaceChildren()
+
+  for (const row of rows) {
+    const topMeta = el(
+      "div",
+      { className: "doc-meta-top" },
+      el("span", { className: "doc-code", text: row.id }),
+      el("span", { text: "·" }),
+      el("span", { text: row.field }),
+      row.type ? el("span", { className: "badge badge-info", text: row.type }) : null,
+      el("span", {
+        className: row.effectiveStatus === "CHƯA XÁC MINH HIỆU LỰC" ? "badge badge-warn" : "badge badge-ok",
+        text: row.effectiveStatus || "CHƯA XÁC MINH HIỆU LỰC"
+      })
+    )
+
+    const details = el(
+      "div",
+      { className: "doc-details" },
+      el("div", {}, el("strong", { text: "Cơ quan: " }), row.issuer || "Chưa rõ"),
+      el("div", {}, el("strong", { text: "Ngày ban hành: " }), row.issuedAt || "Chưa rõ"),
+      el("div", {}, el("strong", { text: "Hiệu lực ban đầu: " }), row.effectiveAt || "Chưa rõ"),
+      el("div", {}, el("strong", { text: "Nguồn: " }), row.sourceName || "Cổng TTĐT Chính phủ")
+    )
+
+    const links = el("div", { className: "doc-links" })
+    if (row.url) {
+      links.append(el("a", { href: row.url, target: "_blank", rel: "noopener noreferrer", text: "Mở nguồn gốc ↗" }))
+    }
+    if (Array.isArray(row.pdfUrls)) {
+      row.pdfUrls.forEach((pdfUrl, idx) => {
+        links.append(el("a", { href: pdfUrl, target: "_blank", rel: "noopener noreferrer", text: idx === 0 ? "Tệp PDF gốc ↗" : `Phụ lục/Tệp ${idx + 1} ↗` }))
+      })
+    }
+
+    const article = el("article", { className: "doc-item" }, topMeta, el("h2", { text: row.title }), details, links)
+    if (row.note) {
+      article.append(el("p", { style: "margin:10px 0 0;font-size:13px;color:var(--muted)", text: row.note }))
+    }
+    listEl.append(article)
+  }
+  syncNavCounts()
+}
+
+qInput.oninput = fieldSel.onchange = issuerSel.onchange = typeSel.onchange = renderCatalog
+populateCatalogFilters()
+renderCatalog()
+
+// --- 2. So sánh & Hiệu lực ---
+const compareSel = document.querySelector("#compare-case")
+COMPARISON_FIXTURES.forEach((fx) => compareSel.add(new Option(fx.title, fx.caseId)))
+
+function renderCompare() {
+  const fx = COMPARISON_FIXTURES.find((item) => item.caseId === compareSel.value) || COMPARISON_FIXTURES[0]
+  const metaEl = document.querySelector("#compare-case-meta")
+  metaEl.replaceChildren(
+    el("span", { className: "badge badge-info", text: fx.badge }),
+    el("p", { style: "margin:8px 0 0;font-size:13px;color:var(--muted)", text: `So sánh: ${fx.oldDocLabel} ↔ ${fx.newDocLabel}` })
+  )
+
+  const legal = evaluateLegalRelation(fx.relation)
+  const legalEl = document.querySelector("#compare-legal-status")
+  legalEl.replaceChildren(
+    el(
+      "div",
+      { className: "table-wrap" },
+      el(
+        "table",
+        {},
+        el(
+          "tbody",
+          {},
+          el("tr", {}, el("th", { text: "Kết luận hiệu lực" }), el("td", {}, el("span", { className: legal.verified ? (legal.wholeDocExpired ? "badge badge-err" : "badge badge-ok") : "badge badge-warn", text: legal.legalStatusLabel }))),
+          el("tr", {}, el("th", { text: "Phạm vi tác động" }), el("td", { text: legal.affectedTarget })),
+          el("tr", {}, el("th", { text: "Văn bản gốc hết hiệu lực toàn bộ?" }), el("td", { text: legal.verified ? (legal.wholeDocExpired ? "Có (có căn cứ điều khoản)" : "Không — vẫn còn hiệu lực phần không bị sửa") : "Chưa kết luận (chưa có người duyệt)" })),
+          el("tr", {}, el("th", { text: "Căn cứ điều khoản" }), el("td", { text: legal.legalBasis || "Chưa có căn cứ" })),
+          el("tr", {}, el("th", { text: "Người xác nhận" }), el("td", { text: legal.reviewedBy || "Chưa kiểm duyệt" })),
+          legal.hasTransition ? el("tr", {}, el("th", { text: "Điều khoản chuyển tiếp" }), el("td", { text: legal.transitionSummary || "Có áp dụng chuyển tiếp" })) : null
+        )
+      )
+    )
+  )
+
+  const diff = diffProvisions(fx.oldProvisions, fx.newProvisions)
+  document.querySelector("#compare-summary").replaceChildren(
+    el("span", { className: "badge badge-info", text: `Tổng: ${diff.summary.total} mục` }),
+    el("span", { className: "badge badge-ok", text: `Giữ nguyên: ${diff.summary.unchanged}` }),
+    el("span", { className: "badge badge-warn", text: `Sửa đổi: ${diff.summary.modified}` }),
+    el("span", { className: "badge badge-info", text: `Bổ sung: ${diff.summary.added}` }),
+    el("span", { className: "badge badge-err", text: `Bãi bỏ/Không còn: ${diff.summary.removed}` })
+  )
+
+  const diffList = document.querySelector("#compare-diff-list")
+  diffList.replaceChildren()
+  for (const item of diff.items) {
+    const badgeCls = item.changeType === "unchanged" ? "badge-ok" : item.changeType === "modified" ? "badge-warn" : item.changeType === "added" ? "badge-info" : "badge-err"
+    const row = el(
+      "div",
+      { className: `diff-row diff-${item.changeType}` },
+      el(
+        "div",
+        { className: "diff-row-head" },
+        el("span", { text: `${item.oldLabel || "—"} → ${item.newLabel || "—"}` }),
+        el("span", { className: `badge ${badgeCls}`, text: item.changeLabel })
+      ),
+      el(
+        "div",
+        { className: "diff-cols" },
+        el("div", { className: "diff-col diff-col-old" }, el("span", { className: "diff-col-label", text: "Nội dung cũ" }), item.oldText || "—"),
+        el("div", { className: "diff-col diff-col-new" }, el("span", { className: "diff-col-label", text: "Nội dung mới" }), item.newText || "—")
+      ),
+      el("div", { className: "diff-note", text: item.textNote })
+    )
+    diffList.append(row)
+  }
+  diffList.append(el("p", { style: "font-size:13px;color:var(--muted);margin:8px 0 0", text: diff.disclaimer }))
+}
+compareSel.onchange = renderCompare
+renderCompare()
+
+// --- 3. Kiểm duyệt dữ liệu ---
+const ingForm = document.querySelector("#ingest-form")
+const ingMsg = document.querySelector("#ing-msg")
+const reviewFeedback = document.querySelector("#review-feedback")
+const roleSel = document.querySelector("#actor-role")
+
+document.querySelector("#ing-demo-btn").addEventListener("click", () => {
+  document.querySelector("#ing-id").value = "99/2026/NĐ-CP"
+  document.querySelector("#ing-title").value = "[MẪU GIẢ LẬP] Nghị định thử nghiệm quy trình kiểm duyệt"
+  document.querySelector("#ing-field").value = "Môi trường"
+  document.querySelector("#ing-type").value = "Nghị định"
+  document.querySelector("#ing-issuer").value = "Chính phủ"
+  document.querySelector("#ing-url").value = "https://vanban.chinhphu.vn/"
+  document.querySelector("#ing-issued").value = "25/12/2026"
+  document.querySelector("#ing-effective").value = "01/02/2027"
+})
+
+function statusLabelVi(status) {
+  switch (status) {
+    case "pending_review": return { text: "Chờ kiểm duyệt", cls: "badge-info" }
+    case "pending_verification": return { text: "Chờ xác minh nguồn/ngày", cls: "badge-warn" }
+    case "draft": return { text: "Bản nháp", cls: "badge-warn" }
+    case "rejected": return { text: "Đã từ chối", cls: "badge-err" }
+    case "published": return { text: "Đã công bố", cls: "badge-ok" }
+    default: return { text: status, cls: "badge-info" }
+  }
+}
+
+function renderReviewQueue() {
+  const queue = getReviewQueue(catalogStore)
+  const container = document.querySelector("#review-queue-list")
+  container.replaceChildren()
+  if (!queue.length) {
+    container.append(el("p", { style: "color:var(--muted);margin:0", text: "Chưa có văn bản nào trong hàng chờ kiểm duyệt. Hãy nhập một bản ghi thử nghiệm ở biểu mẫu phía trên." }))
+    syncNavCounts()
+    return
+  }
+
+  for (const item of queue) {
+    const st = statusLabelVi(item.reviewStatus)
+    const card = el(
+      "div",
+      { className: "doc-item" },
+      el(
+        "div",
+        { className: "doc-meta-top" },
+        el("span", { className: "doc-code", text: `${item.id} · v${item.versionNo}` }),
+        el("span", { className: `badge ${st.cls}`, text: st.text }),
+        el("span", { text: item.field })
+      ),
+      el("h2", { text: item.title }),
+      item.missingReasons?.length
+        ? el("p", { style: "font-size:13px;color:var(--warn-fg);margin:4px 0 8px", text: `Thiếu thông tin: ${item.missingReasons.join("; ")}` })
+        : null,
+      el("p", { className: "mono", style: "color:var(--muted);margin:4px 0 10px", text: `Mã kiểm tra: ${item.contentHash.slice(0, 24)}...` }),
+      el(
+        "div",
+        { className: "btn-row" },
+        el("button", { type: "button", className: "btn btn-sm", "data-action": "publish", "data-id": item.id, "data-ver": String(item.versionNo), text: "Duyệt & Công bố" }),
+        el("button", { type: "button", className: "btn btn-danger btn-sm", "data-action": "reject", "data-id": item.id, "data-ver": String(item.versionNo), text: "Từ chối" })
+      )
+    )
+    container.append(card)
+  }
+
+  container.querySelectorAll("button[data-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      reviewFeedback.hidden = true
+      const id = btn.dataset.id
+      const versionNo = Number(btn.dataset.ver)
+      const action = btn.dataset.action
+      try {
+        reviewRecord(catalogStore, {
+          id,
+          versionNo,
+          actorRole: roleSel.value,
+          actorName: roleSel.value === "admin" ? "Quản trị viên thử nghiệm" : "Kiểm duyệt viên thử nghiệm",
+          decision: action === "publish" ? REVIEW_STATUSES.PUBLISHED : REVIEW_STATUSES.REJECTED,
+          effectiveStatus: "CHƯA XÁC MINH HIỆU LỰC"
+        })
+        populateCatalogFilters()
+        renderCatalog()
+        renderReviewQueue()
+      } catch (err) {
+        reviewFeedback.textContent = err.message
+        reviewFeedback.hidden = false
+      }
+    })
+  })
+  syncNavCounts()
+}
+
+ingForm.addEventListener("submit", async (e) => {
+  e.preventDefault()
+  try {
+    const res = await ingestRecord(catalogStore, {
+      id: document.querySelector("#ing-id").value,
+      title: document.querySelector("#ing-title").value,
+      field: document.querySelector("#ing-field").value,
+      type: document.querySelector("#ing-type").value,
+      issuer: document.querySelector("#ing-issuer").value,
+      url: document.querySelector("#ing-url").value,
+      issuedAt: document.querySelector("#ing-issued").value,
+      effectiveAt: document.querySelector("#ing-effective").value,
+      isMockFixture: true
+    })
+    ingMsg.hidden = false
+    if (res.action === "duplicate") {
+      ingMsg.className = "badge badge-warn"
+      ingMsg.textContent = "Đã bỏ qua bản nhập trùng lặp (không nhân đôi)."
+    } else if (res.action === "new_version") {
+      ingMsg.className = "badge badge-info"
+      ingMsg.textContent = `Đã tạo phiên bản mới v${res.version.versionNo} trong hàng chờ.`
+    } else {
+      ingMsg.className = "badge badge-ok"
+      ingMsg.textContent = "Đã thêm vào hàng chờ kiểm duyệt (chưa xuất hiện ở Kho văn bản)."
+    }
+    renderReviewQueue()
+  } catch (err) {
+    ingMsg.hidden = false
+    ingMsg.className = "badge badge-err"
+    ingMsg.textContent = err.message
+  }
+})
+renderReviewQueue()
+
+// --- 4. Hồ sơ mật (Local Encrypted Vault) ---
+let unlockedPassphrase = null
+let vaultData = { drafts: [] }
+
+const lockedPanel = document.querySelector("#vault-locked-panel")
+const openPanel = document.querySelector("#vault-open-panel")
+const restorePanel = document.querySelector("#vault-restore-panel")
+const lockMsg = document.querySelector("#vault-lock-msg")
+const saveStatus = document.querySelector("#vault-save-status")
+
+function setMessage(target, text, cls) {
+  target.replaceChildren(el("span", { className: `badge ${cls}`, text }))
+}
+
+function renderDrafts() {
+  const container = document.querySelector("#vault-draft-list")
+  container.replaceChildren()
+  if (!vaultData.drafts.length) {
+    container.append(el("p", { style: "color:var(--muted);font-size:14px;margin:0", text: "Kho hiện chưa có hồ sơ nào." }))
+    return
+  }
+  vaultData.drafts.forEach((d, idx) => {
+    const delBtn = el("button", { type: "button", className: "btn btn-danger btn-sm", text: "Xóa hồ sơ này" })
+    delBtn.addEventListener("click", async () => {
+      vaultData.drafts.splice(idx, 1)
+      await persistVault()
+      renderDrafts()
+    })
+    container.append(
+      el(
+        "div",
+        { className: "draft-card" },
+        el("h4", { text: d.title }),
+        el("span", { style: "font-size:12px;color:var(--muted)", text: `Cập nhật: ${d.updatedAt}` }),
+        el("p", { text: d.body }),
+        delBtn
+      )
+    )
+  })
+}
+
+async function persistVault() {
+  const envelope = await encryptVaultPayload(vaultData, unlockedPassphrase)
+  localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(envelope))
+  saveStatus.textContent = `Đã lưu mã hóa cục bộ lúc ${new Date().toLocaleTimeString("vi-VN")}`
+}
+
+document.querySelector("#vault-unlock-btn").addEventListener("click", async () => {
+  const pass = document.querySelector("#vault-pass").value
+  if (pass.length < 6) {
+    setMessage(lockMsg, "Mật khẩu mở khóa cần tối thiểu 6 ký tự.", "badge-err")
+    return
+  }
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_VAULT)
+    if (stored) {
+      vaultData = await decryptVaultPayload(JSON.parse(stored), pass)
+    } else {
+      vaultData = { drafts: [] }
+      const env = await encryptVaultPayload(vaultData, pass)
+      localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(env))
+    }
+    unlockedPassphrase = pass
+    document.querySelector("#vault-pass").value = ""
+    lockMsg.replaceChildren()
+    lockedPanel.hidden = true
+    restorePanel.hidden = true
+    openPanel.hidden = false
+    saveStatus.textContent = stored ? "Đã mở khóa kho dữ liệu hiện có" : "Đã khởi tạo kho mã hóa mới"
+    renderDrafts()
+  } catch {
+    setMessage(lockMsg, "Sai mật khẩu hoặc dữ liệu mã hóa không hợp lệ.", "badge-err")
+  }
+})
+
+document.querySelector("#vault-lock-btn").addEventListener("click", () => {
+  unlockedPassphrase = null
+  vaultData = { drafts: [] }
+  document.querySelector("#draft-title").value = ""
+  document.querySelector("#draft-body").value = ""
+  document.querySelector("#vault-draft-list").replaceChildren()
+  openPanel.hidden = true
+  lockedPanel.hidden = false
+  setMessage(lockMsg, "Đã khóa kho và xóa bản rõ khỏi bộ nhớ làm việc.", "badge-ok")
+})
+
+document.querySelector("#draft-sample-btn").addEventListener("click", () => {
+  document.querySelector("#draft-title").value = "[MẪU GIẢ LẬP - KHÔNG PHẢI HỒ SƠ THẬT] Ghi chú tranh chấp"
+  document.querySelector("#draft-body").value = "Nội dung kiểm thử bảo mật cục bộ. Mã đánh dấu: SECRET_MARKER_VL_2026"
+})
+
+document.querySelector("#draft-save-btn").addEventListener("click", async () => {
+  if (!unlockedPassphrase) return
+  const title = document.querySelector("#draft-title").value.trim()
+  const body = document.querySelector("#draft-body").value.trim()
+  if (!title || !body) return
+  vaultData.drafts.unshift({
+    id: `draft-${Date.now()}`,
+    title,
+    body,
+    updatedAt: new Date().toLocaleString("vi-VN")
+  })
+  await persistVault()
+  document.querySelector("#draft-title").value = ""
+  document.querySelector("#draft-body").value = ""
+  renderDrafts()
+})
+
+document.querySelector("#vault-export-btn").addEventListener("click", async () => {
+  if (!unlockedPassphrase) return
+  const json = await createEncryptedBackup(vaultData, unlockedPassphrase)
+  const blob = new Blob([json], { type: "application/json" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `vietnamlegal-backup-${new Date().toISOString().slice(0, 10)}.vlvault.json`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  saveStatus.textContent = "Đã tạo tệp sao lưu mã hóa (.vlvault.json)."
+})
+
+document.querySelector("#vault-restore-toggle-btn").addEventListener("click", () => {
+  restorePanel.hidden = !restorePanel.hidden
+})
+
+document.querySelector("#restore-file").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0]
+  if (!file) return
+  document.querySelector("#restore-json").value = await file.text()
+})
+
+document.querySelector("#restore-run-btn").addEventListener("click", async () => {
+  const raw = document.querySelector("#restore-json").value.trim()
+  const pass = document.querySelector("#restore-pass").value
+  const msg = document.querySelector("#restore-msg")
+  try {
+    const result = await restoreEncryptedBackup(raw, pass)
+    vaultData = result.data
+    unlockedPassphrase = pass
+    await persistVault()
+    lockedPanel.hidden = true
+    restorePanel.hidden = true
+    openPanel.hidden = false
+    renderDrafts()
+    saveStatus.textContent = `Khôi phục thành công (SHA-256: ${result.plaintextSha256.slice(0, 12)}...)`
+    msg.replaceChildren()
+  } catch (err) {
+    setMessage(msg, err.message, "badge-err")
+  }
+})
+
+document.querySelector("#local-ai-send-btn").addEventListener("click", async () => {
+  const out = document.querySelector("#local-ai-output")
+  setMessage(out, "Đang kiểm tra AI tại máy...", "badge-info")
+  const res = await queryLocalAI({
+    endpoint: document.querySelector("#local-ai-endpoint").value,
+    model: document.querySelector("#local-ai-model").value,
+    prompt: document.querySelector("#local-ai-prompt").value
+  })
+  if (res.ok) {
+    out.replaceChildren(
+      el("div", { className: "notice" }, el("strong", { text: `Phản hồi từ ${res.model} (cục bộ): ` }), el("p", { style: "margin:6px 0 0;white-space:pre-wrap", text: res.response }))
+    )
+  } else {
+    out.replaceChildren(
+      el("div", { className: "notice notice-warn", text: `${res.message} (Mã: ${res.code})` })
+    )
+  }
+})
+
+// Đăng ký Service Worker (chỉ cache shell công khai)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {})
+}
+</script>
+</body>
+</html>
